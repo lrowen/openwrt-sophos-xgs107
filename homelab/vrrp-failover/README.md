@@ -52,6 +52,15 @@ dnsmasq's `local-service` rejected every LAN client's query to the VIP.
 `vrrp-iface` now sets `dhcp.@dnsmasq[0].localservice=0` (the `wan` zone is
 `input=REJECT`, so this exposes nothing).
 
+A sixth one (2026-11-07, real failover after many VRRP flaps): FRR reported
+`Master` for VRID 1 but the VIP `192.168.88.4` was missing from `vrrp1-v4-1`
+(only the IPv6 link-local was there). The VIP then routed but answered no
+ARP, ICMP or DNS (dnsmasq `bind-dynamic` listens only on addresses that
+exist), so hosts that did not already have the virtual MAC in their ARP cache lost
+internet. `vrrp-route-failover.sh` now re-adds the VIP while
+Master if it is absent (logged as `VIP ... was missing`). Root cause inside
+`frr-vrrpd`/zebra not found; this is a guard, not a fix of FRR.
+
 ## Files
 
 - `npu/etc/init.d/vrrp-iface` (START=94, before frr's START=95): idempotent.
