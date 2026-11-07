@@ -44,6 +44,16 @@ start() {
 	*" $IFNAME "*) ;;
 	*) uci add_list firewall.@zone[0].device="$IFNAME"; uci commit firewall; fw4 reload 2>/dev/null ;;
 	esac
+	# FRR gives the VIP to the macvlan as a /32, so dnsmasq's local-service
+	# (accept only from subnets local to an interface) dropped every LAN
+	# client's query to the VIP while we were master: DNS timed out in a
+	# failover although routing worked. The wan zone is input=REJECT, so
+	# turning it off does not expose DNS. Found 2026-11-07.
+	[ "$(uci -q get dhcp.@dnsmasq[0].localservice)" = 0 ] || {
+		uci set dhcp.@dnsmasq[0].localservice=0
+		uci commit dhcp
+		/etc/init.d/dnsmasq restart 2>/dev/null
+	}
 }
 
 stop() {

@@ -46,6 +46,12 @@ firewall zone only knows about the `lan` network (`br-lan`), not the
 failover (found with `nft monitor trace`). `vrrp-iface` also adds the device
 to that zone.
 
+A fifth one (2026-11-07, real test with the MikroTik WAN unplugged): routing
+worked but `ping google.com` did not. FRR assigns the VIP as a `/32`, so
+dnsmasq's `local-service` rejected every LAN client's query to the VIP.
+`vrrp-iface` now sets `dhcp.@dnsmasq[0].localservice=0` (the `wan` zone is
+`input=REJECT`, so this exposes nothing).
+
 ## Files
 
 - `npu/etc/init.d/vrrp-iface` (START=94, before frr's START=95): idempotent.
