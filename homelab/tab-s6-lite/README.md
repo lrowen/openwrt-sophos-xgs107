@@ -40,3 +40,11 @@ Both need `ADB_TARGET=ip:port`. Uninstalled *user* apps (Termux etc.) are gone a
 - Reboot after debloat to free RAM held by removed processes.
 - `device_config` / `appops` settings can reset after OTA or reboot; re-run if the tablet gets slow again.
 - `am set-standby-bucket ... restricted` did not stick on this build; the appops block is what works.
+
+## Netflix did not load (2026-11-20) – not caused by the debloat
+
+After the debloat the system Netflix opened but its home stayed empty. I restored
+`com.netflix.partner.activation` first (harmless, still installed now, but it was
+not the cause; `debloat.sh` still lists it, remove it from the list if you want to
+keep it). Real cause: the router's WireGuard tunnel for Netflix was down, see
+[../mikrotik-wg-netflix](../mikrotik-wg-netflix/README.md).
